@@ -220,7 +220,11 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: BTrees-${{ runner.os }}-${{ matrix.python-version }}.whl
-          path: dist/*arm64.whl
+          # PyPy builds a pure Python wheel if it does not build the C
+          # extension. It is needed by the test job but never published.
+          path: |
+            dist/*arm64.whl
+            dist/*none-any.whl
       - name: Upload BTrees wheel (Windows)
         if: startsWith(runner.os, 'Windows')
         uses: actions/upload-artifact@v7
@@ -316,7 +320,7 @@ jobs:
           # when we ask it to load tests from that directory. This
           # might also save some build time?
           ls -l dist/
-          unzip -n dist/*.whl -d src
+          python -m zipfile -e dist/*.whl src
           retry pip install -e .[test]
       - name: Run tests with C extensions
         if: ${{ !startsWith(matrix.python-version, 'pypy') }}
